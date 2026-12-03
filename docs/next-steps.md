@@ -321,14 +321,31 @@ records it now to decrypt later; credentials and the deploy path matter more.
   with a token, no ECC signature) or `ssh-keygen -t rsa -b 4096` for now;
   `ssh-mldsa44-ed25519` once GitHub accepts it. GitHub sign-in (passkeys
   are P-256) is a later item.
-- **Before PR 2 of step 9: check the SSH key exchange to the droplet.**
+- **SSH to the droplet is classical: checked 2026-12-03.**
   `ssh -v studious-ro@<droplet-tailnet-name> true 2>&1 | grep 'kex: algorithm'`
-  (run by the owner; the sandbox blocks ssh). The Mac's OpenSSH 10.5
-  offers `mlkem768x25519-sha256` by default; what is unknown is whether
-  Tailscale's SSH server accepts it. `mlkem768x25519-sha256` or
-  `sntrup761x25519`: the `make pull-data` copy is post-quantum even inside
-  a broken tunnel. `curve25519`: the copy rests on WireGuard alone, which
-  is acceptable for this data; record it in `docs/dev-workflow.md`.
+  printed `ecdh-sha2-nistp256`. The Mac's OpenSSH 10.5 offers
+  `mlkem768x25519-sha256` first, but Tailscale's SSH server (the one that
+  answers on port 22 over the tailnet) accepts neither that nor
+  `sntrup761x25519`. Every SSH session, root ones included, therefore rests
+  on WireGuard's X25519 plus P-256: both 256-bit ECC. Decided for now:
+  - `make pull-data` (PR 2) goes ahead over it. The library is of little
+    value to anyone recording now to decrypt later. Say so in
+    `docs/dev-workflow.md`.
+  - The secrets that have crossed this channel are the production
+    Anthropic key and the B2 key (typed into `/etc/studious/*.env` over
+    SSH), and the restic passphrase (`cat` at provisioning). Rotate them
+    once a post-quantum path to the droplet exists, not before: a rotation
+    over the same channel gains nothing. Note that a new restic passphrase
+    (`restic key add`, then `restic key remove` the old one) does not
+    change the repository's master key.
+  - If waiting is not good enough: run the droplet's own OpenSSH on the
+    tailnet only (for example `ListenAddress <tailnet-ip>:2222`), with key
+    auth for `studious-ro`. OpenSSH 9.6 on Ubuntu 24.04 negotiates
+    `sntrup761x25519-sha512` with the Mac. The cost is a key to manage
+    (RSA 4096 until ML-DSA keys exist) and a second way in to keep in
+    `provision.sh`.
+  - Recheck the command after Tailscale updates; drop this item when it
+    prints `mlkem768x25519-sha256`.
 - **This week: Tailscale auto-update on the Mac** (the droplet has it,
   `deploy.md` step 4). WireGuard's X25519 is the one layer only Tailscale
   can fix (Tailscale exposes no preshared key); stay current and watch for
