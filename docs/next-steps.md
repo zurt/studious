@@ -302,6 +302,53 @@ document. Context gathered so far:
 
 ## Open items, smaller
 
+Post-quantum cryptography (added 2026-12-03, after the NSA advisory of
+2026-12-01, "Immediate Actions Push Toward PQC", and Filippo Valsorda's
+reading of it at words.filippo.io/nsa-advisory). His reading: 256-bit ECC
+(X25519, Ed25519, P-256) may already be weakened by a classical attack;
+move key exchange to ML-KEM hybrids now and authentication to ML-DSA (RSA
+3072 or P-384 as a stopgap) soon. The PDF itself was not read: the site
+refuses automated fetches. The advisory is written for operators of national
+security systems, so for Studious this is risk management, not compliance.
+What crosses the wire (scans, study data) is of little value to anyone who
+records it now to decrypt later; credentials and the deploy path matter more.
+
+- **This week: replace the GitHub SSH key.** It is probably Ed25519
+  (`ssh-add -l` says), and its public key is published at
+  `github.com/<user>.keys`. If 256-bit ECC falls, whoever derives the
+  private key from it can push and merge as the owner; CI publishes and
+  the droplet pulls within 2 minutes. Either `gh auth setup-git` (HTTPS
+  with a token, no ECC signature) or `ssh-keygen -t rsa -b 4096` for now;
+  `ssh-mldsa44-ed25519` once GitHub accepts it. GitHub sign-in (passkeys
+  are P-256) is a later item.
+- **Before PR 2 of step 9: check the SSH key exchange to the droplet.**
+  `ssh -v studious-ro@<droplet-tailnet-name> true 2>&1 | grep 'kex: algorithm'`
+  (run by the owner; the sandbox blocks ssh). The Mac's OpenSSH 10.5
+  offers `mlkem768x25519-sha256` by default; what is unknown is whether
+  Tailscale's SSH server accepts it. `mlkem768x25519-sha256` or
+  `sntrup761x25519`: the `make pull-data` copy is post-quantum even inside
+  a broken tunnel. `curve25519`: the copy rests on WireGuard alone, which
+  is acceptable for this data; record it in `docs/dev-workflow.md`.
+- **This week: Tailscale auto-update on the Mac** (the droplet has it,
+  `deploy.md` step 4). WireGuard's X25519 is the one layer only Tailscale
+  can fix (Tailscale exposes no preshared key); stay current and watch for
+  its post-quantum announcement.
+- **Next few weeks: a newer restic on the droplet.** Ubuntu 24.04's 0.16.4
+  is built with an old Go, so its TLS to B2 is classical. The backup
+  contents are encrypted by restic with AES-256 and are not at risk; the
+  B2 application key in transit is. Install a restic built with Go 1.24 or
+  later (7-day cooldown applies), change `provision.sh`, then rotate the
+  B2 key.
+- **When macOS ships it: OpenSSH 10.6 and `ssh-mldsa44-ed25519` keys.**
+  Not from Homebrew. Only GitHub needs a key; the droplet uses Tailscale
+  SSH, which has none.
+- **Already fine, check once:** the container's outbound TLS (Anthropic,
+  WaniKani) is Debian trixie's OpenSSL 3.5, which offers X25519MLKEM768 by
+  default (`docker exec studious python -c "import ssl;
+  print(ssl.OPENSSL_VERSION)"`); `tailscale serve` HTTPS is Go's TLS with
+  X25519MLKEM768 by default, and its certificate is renewed by Tailscale.
+  Data at rest (restic, Keychain, disk) is symmetric and unaffected.
+
 Benchmarks:
 
 - **Benchmarks for breakdowns, exercise completions and grammar guides do
