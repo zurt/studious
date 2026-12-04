@@ -414,12 +414,26 @@ use `docker` (that is root-equivalent), and `sudo` runs only three fixed
 scripts. The Mac's pull of the data (a later step in `docs/next-steps.md`)
 uses it too.
 
-Set it up once (Mac, then droplet). Copy `deploy/` over as in step 3 and run
-`provision.sh` again:
+Set it up once, after the change is merged to `main`. Mac:
 
 ```bash
-sudo ./provision.sh
+ssh root@<droplet-tailnet-name>
 ```
+
+Droplet: update the clone from step 3 and run `provision.sh` again. If
+`~/studious` is gone, clone it again as in step 3. The daemon-reload and timer
+restart pick up changed units, such as the update timer's interval.
+
+```bash
+cd ~/studious
+git pull
+cd deploy
+./provision.sh
+systemctl daemon-reload
+systemctl restart studious-update.timer
+```
+
+The log shows `setting up the read-only user` and no `FAIL` line.
 
 Then allow the user in the tailnet policy. Tailscale SSH logs in without keys
 or passwords, so the policy is the only gate. In the admin console, under
