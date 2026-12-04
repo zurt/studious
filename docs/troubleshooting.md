@@ -862,6 +862,20 @@ were built to report; entries marked "seen" happened on the first droplet
 `journalctl -u studious-update` (or `-backup`, `-restore-test`); `systemctl
 --failed` lists units whose last run failed.
 
+### A merged change never reaches the droplet (the update log keeps saying "up to date")
+Seen 2026-12-04. Check the CI run for the merge commit on `main` first: the
+droplet only pulls what the `publish` job pushed.
+- **No CI run at all for the merge:** it was a Dependabot PR merged by
+  auto-merge. `dependabot-auto-merge.yml` turns auto-merge on with the
+  workflow's own `GITHUB_TOKEN`, and GitHub starts no new workflow runs for
+  events that token causes, so that merge's push runs no CI and publishes
+  nothing. It ships with the next merge made by a person. A manual run
+  (`workflow_dispatch`) does not help: `publish` runs on `push` only.
+- **A run, but `publish` was skipped:** a required job failed, most often
+  `audit` on a newly published advisory (as with DOMPurify on 2026-12-04,
+  which held back the merge of #133). Fix it; the fix's merge publishes
+  everything since.
+
 ### The update timer keeps logging "new image ... is waiting" and never rolls out
 `studious-update.sh` skips a rollout while any job file in
 `/srv/studious/data/jobs/` has `"status": "queued"` or `"running"`, because

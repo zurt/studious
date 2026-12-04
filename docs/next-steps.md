@@ -306,6 +306,81 @@ document. Context gathered so far:
 
 ## Open items, smaller
 
+Post-quantum cryptography (added 2026-12-03, after the NSA advisory of
+2026-12-01, "Immediate Actions Push Toward PQC", and Filippo Valsorda's
+reading of it at words.filippo.io/nsa-advisory). His reading: 256-bit ECC
+(X25519, Ed25519, P-256) may already be weakened by a classical attack;
+move key exchange to ML-KEM hybrids now and authentication to ML-DSA (RSA
+3072 or P-384 as a stopgap) soon. The PDF itself was not read: the site
+refuses automated fetches. The advisory is written for operators of national
+security systems, so for Studious this is risk management, not compliance.
+What crosses the wire (scans, study data) is of little value to anyone who
+records it now to decrypt later; credentials and the deploy path matter more.
+
+- **This week: replace the GitHub SSH key.** It is probably Ed25519
+  (`ssh-add -l` says), and its public key is published at
+  `github.com/<user>.keys`. If 256-bit ECC falls, whoever derives the
+  private key from it can push and merge as the owner; CI publishes and
+  the droplet pulls within 2 minutes. Either `gh auth setup-git` (HTTPS
+  with a token, no ECC signature) or `ssh-keygen -t rsa -b 4096` for now;
+  `ssh-mldsa44-ed25519` once GitHub accepts it. GitHub sign-in (passkeys
+  are P-256) is a later item.
+- **SSH to the droplet is classical: checked 2026-12-03.**
+  `ssh -v studious-ro@<droplet-tailnet-name> true 2>&1 | grep 'kex: algorithm'`
+  printed `ecdh-sha2-nistp256`. The Mac's OpenSSH 10.5 offers
+  `mlkem768x25519-sha256` first, but Tailscale's SSH server (the one that
+  answers on port 22 over the tailnet) accepts neither that nor
+  `sntrup761x25519`. Every SSH session, root ones included, therefore rests
+  on WireGuard's X25519 plus P-256: both 256-bit ECC. Decided for now:
+  - `make pull-data` (PR 2) goes ahead over it. The library is of little
+    value to anyone recording now to decrypt later. Say so in
+    `docs/dev-workflow.md`.
+  - The secrets that have crossed this channel are the production
+    Anthropic key and the B2 key (typed into `/etc/studious/*.env` over
+    SSH), and the restic passphrase (`cat` at provisioning). Rotate them
+    once a post-quantum path to the droplet exists, not before: a rotation
+    over the same channel gains nothing. Note that a new restic passphrase
+    (`restic key add`, then `restic key remove` the old one) does not
+    change the repository's master key.
+  - If waiting is not good enough: run the droplet's own OpenSSH on the
+    tailnet only (for example `ListenAddress <tailnet-ip>:2222`), with key
+    auth for `studious-ro`. OpenSSH 9.6 on Ubuntu 24.04 negotiates
+    `sntrup761x25519-sha512` with the Mac. The cost is a key to manage
+    (RSA 4096 until ML-DSA keys exist) and a second way in to keep in
+    `provision.sh`.
+  - Recheck the command after Tailscale updates; drop this item when it
+    prints `mlkem768x25519-sha256`.
+- **This week: Tailscale auto-update on the Mac** (the droplet has it,
+  `deploy.md` step 4). WireGuard's X25519 is the one layer only Tailscale
+  can fix (Tailscale exposes no preshared key); stay current and watch for
+  its post-quantum announcement.
+- **Next few weeks: a newer restic on the droplet.** Ubuntu 24.04's 0.16.4
+  is built with an old Go, so its TLS to B2 is classical. The backup
+  contents are encrypted by restic with AES-256 and are not at risk; the
+  B2 application key in transit is. Install a restic built with Go 1.24 or
+  later (7-day cooldown applies), change `provision.sh`, then rotate the
+  B2 key.
+- **When macOS ships it: OpenSSH 10.6 and `ssh-mldsa44-ed25519` keys.**
+  Not from Homebrew. Only GitHub needs a key; the droplet uses Tailscale
+  SSH, which has none.
+- **DigitalOcean (email and blog post, 2026-12-03): nothing to do.** It
+  says its domains, including the control panel, support "PQC-safe
+  ciphers", with ML-KEM and ML-DSA work in progress and no dates. Studious
+  uses DigitalOcean only to host the droplet: traffic reaches it over
+  Tailscale, not through any DigitalOcean TLS endpoint, and no Spaces,
+  Secrets Manager or API token is involved. What matters there is the
+  account itself, since whoever holds it can open the droplet console:
+  keep two-factor sign-in on. The post repeats the NSA, CISA and ONCD
+  joint statement that recent AI advances "do not indicate an immediate,
+  widespread threat", which supports waiting on Tailscale above rather
+  than building the port-2222 fallback.
+- **Already fine, check once:** the container's outbound TLS (Anthropic,
+  WaniKani) is Debian trixie's OpenSSL 3.5, which offers X25519MLKEM768 by
+  default (`docker exec studious python -c "import ssl;
+  print(ssl.OPENSSL_VERSION)"`); `tailscale serve` HTTPS is Go's TLS with
+  X25519MLKEM768 by default, and its certificate is renewed by Tailscale.
+  Data at rest (restic, Keychain, disk) is symmetric and unaffected.
+
 Benchmarks:
 
 - **Benchmarks for breakdowns, exercise completions and grammar guides do
