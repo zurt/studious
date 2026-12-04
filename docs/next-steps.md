@@ -359,6 +359,17 @@ records it now to decrypt later; credentials and the deploy path matter more.
 - **When macOS ships it: OpenSSH 10.6 and `ssh-mldsa44-ed25519` keys.**
   Not from Homebrew. Only GitHub needs a key; the droplet uses Tailscale
   SSH, which has none.
+- **DigitalOcean (email and blog post, 2026-12-03): nothing to do.** It
+  says its domains, including the control panel, support "PQC-safe
+  ciphers", with ML-KEM and ML-DSA work in progress and no dates. Studious
+  uses DigitalOcean only to host the droplet: traffic reaches it over
+  Tailscale, not through any DigitalOcean TLS endpoint, and no Spaces,
+  Secrets Manager or API token is involved. What matters there is the
+  account itself, since whoever holds it can open the droplet console:
+  keep two-factor sign-in on. The post repeats the NSA, CISA and ONCD
+  joint statement that recent AI advances "do not indicate an immediate,
+  widespread threat", which supports waiting on Tailscale above rather
+  than building the port-2222 fallback.
 - **Already fine, check once:** the container's outbound TLS (Anthropic,
   WaniKani) is Debian trixie's OpenSSL 3.5, which offers X25519MLKEM768 by
   default (`docker exec studious python -c "import ssl;
