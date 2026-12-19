@@ -17,17 +17,17 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@testing-library/dom": "10.4.2",
     "@vitest/coverage-v8": "5.1.2",
-    "jsdom": "31.0.1",
+    "jsdom": "31.2.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.2",
     "vitest": "5.1.2"
   },
   "dependencies": {
     "dompurify": "^3.5.1",
-    "marked": "^18.4.0"
+    "marked": "^18.4.1"
   },
   "overrides": {
     "vitest": {
