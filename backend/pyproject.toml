@@ -7,7 +7,7 @@ name = "studious-backend"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
-    "fastapi>=0.165.1",
+    "fastapi>=0.168.0",
     "uvicorn[standard]>=0.55.0",
     "python-multipart>=0.0.34",
     "pydantic>=2.14.4",
@@ -15,7 +15,7 @@ dependencies = [
     "PyMuPDF>=1.27.2.3",
     "Pillow>=10.0",
     "pytesseract>=0.3.10",
-    "anthropic>=2.17.0",
+    "anthropic>=2.20.0",
     "python-dotenv>=1.2.4",
     "sse-starlette>=3.7.1",
 ]
@@ -27,7 +27,7 @@ dev = [
     "pytest-cov>=5.0",
     "httpx>=0.29.0",
     "pip-audit>=2.10.1",
-    "ruff>=0.17.6",
+    "ruff>=0.17.7",
 ]
 
 [tool.setuptools.packages.find]
