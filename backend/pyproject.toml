@@ -17,7 +17,7 @@ dependencies = [
     "pytesseract>=0.3.10",
     "anthropic>=2.20.0",
     "python-dotenv>=1.2.4",
-    "sse-starlette>=3.7.1",
+    "sse-starlette>=4.0.1",
 ]
 
 [project.optional-dependencies]
