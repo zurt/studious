@@ -14,7 +14,7 @@
 # variables at run time; state lives on the /data volume.
 
 # ---- Stage 1: frontend build ----
-FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS frontend
+FROM node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS frontend
 WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
 # frontend/.npmrc sets min-release-age, which needs npm >= 11.10 (older npm
